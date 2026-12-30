@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elektrik: Litar Lengkap — Sains Tahun 5</title>
+  <!-- Pustaka AI Adaptif (Logik Kabur) -->
+  <script src="https://nazatulainiabdmajid.github.io/DidikARealiti_AI/ai-adaptif.js"></script>
+  <!-- Pustaka Model-Viewer untuk 3D & AR -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+  <!-- Font Mesra Kanak-kanak -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --fasa1: #2563eb; /* Alami - Biru */
+      --fasa2: #7c3aed; /* Renung - Ungu */
+      --fasa3: #059669; /* Faham - Hijau */
+      --fasa4: #ea580c; /* Cuba - Oren */
+      --gold: #f59e0b;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    /* Bar Atas & Navigasi Fasa */
+    header {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .top-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .brand span {
+      font-size: 0.78rem;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-pill {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-reset {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-reset.confirm {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .phase-nav {
+      max-width: 960px;
+      margin: 10px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .phase-btn {
+      border: 2px solid transparent;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .phase-btn.active[data-phase="1"] { background: var(--fasa1); color: #fff; }
+    .phase-btn.active[data-phase="2"] { background: var(--fasa2); color: #fff; }
+    .phase-btn.active[data-phase="3"] { background: var(--fasa3); color: #fff; }
+    .phase-btn.active[data-phase="4"] { background: var(--fasa4); color: #fff; }
+
+    /* Bekas Utama */
+    main {
+      max-width: 960px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+
+    /* Watak Pemandu & Sokongan Dialog (5 Elemen Oinas-Kukkonen & Harjumaa) */
+    .guide-box {
+      background: var(--card);
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .guide-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fef3c7;
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+    .guide-content { flex: 1; }
+    .guide-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .guide-name { font-weight: 800; color: #0f172a; }
+    .psd-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+    .psd-PENCETUS { background: #2563eb; }
+    .psd-PERINGATAN { background: #d97706; }
+    .psd-CADANGAN { background: #7c3aed; }
+    .psd-PUJIAN { background: #059669; }
+    .psd-GANJARAN { background: #e11d48; }
+    .guide-text { font-size: 0.96rem; color: #334155; }
+
+    /* Kad Fasa */
+    .phase-section { display: none; }
+    .phase-section.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p.sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+
+    /* Butang Umum */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--fasa1); color: #fff; }
+    .btn-purple { background: var(--fasa2); color: #fff; }
+    .btn-green { background: var(--fasa3); color: #fff; }
+    .btn-orange { background: var(--fasa4); color: #fff; }
+    .btn-outline { background: #fff; border: 2px solid #cbd5e1; color: #334155; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+
+    /* Fasa 1: Model-Viewer & MediaPipe Hands */
+    .viewer-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      background: radial-gradient(circle at center, #e0f2fe, #f1f5f9);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #bfdbfe;
+      margin-bottom: 14px;
+    }
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      --poster-color: transparent;
+    }
+    .hand-preview {
+      position: relative;
+      display: none;
+      width: 100%;
+      max-width: 360px;
+      margin: 10px auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid var(--fasa1);
+      background: #0f172a;
+    }
+    .hand-preview.show { display: block; }
+    .hand-preview video, .hand-preview canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      transform: scaleX(-1);
+    }
+    .hand-preview canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mission-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mission-item.done {
+      border-color: var(--fasa3);
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    /* Fasa 2: Renung (Suara ke Teks & Semakan Kata Kunci) */
+    .reflect-q {
+      background: #f5f3ff;
+      border: 2px solid #ddd6fe;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .reflect-q h3 { font-size: 1rem; color: #4c1d95; margin-bottom: 8px; }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+      resize: vertical;
+    }
+    .feedback-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .feedback-box.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+    .feedback-box.warn { display: block; background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+
+    /* Fasa 4: Cuba (Bina Litar Interaktif) */
+    .circuit-board {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .bulb-visual {
+      font-size: 3.4rem;
+      transition: all 0.3s;
+      display: inline-block;
+      margin: 6px 0;
+    }
+    .bulb-visual.on {
+      filter: drop-shadow(0 0 22px #fde047);
+      transform: scale(1.1);
+    }
+    .comp-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .comp-toggle {
+      background: #1e293b;
+      border: 2px solid #475569;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .comp-toggle.active {
+      background: #15803d;
+      border-color: #4ade80;
+      color: #fff;
+    }
+    .comp-toggle.broken {
+      background: #991b1b;
+      border-color: #f87171;
+      color: #fff;
+    }
+
+    /* Footer Kredit Wajib */
+    footer {
+      max-width: 960px;
+      margin: 26px auto 0;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- BAR ATAS & NAVIGASI 4 FASA -->
+  <header>
+    <div class="top-bar">
+      <div class="brand">
+        <div>
+          <h1>Elektrik: Litar Lengkap</h1>
+          <span>Sains Tahun 5</span>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="badge-pill" title="Bintang terkumpul">★ <span id="starCount">0</span></div>
+        <div class="badge-pill" title="Lencana terkumpul">🏅 <span id="badgeCount">0</span></div>
+        <button id="resetBtn" class="btn-reset" onclick="handleReset()">🔄 Mula semula</button>
+      </div>
+    </div>
+    <nav class="phase-nav" aria-label="Navigasi fasa pembelajaran">
+      <button class="phase-btn active" data-phase="1" onclick="goPhase(1)">1. Alami</button>
+      <button class="phase-btn" data-phase="2" onclick="goPhase(2)">2. Renung</button>
+      <button class="phase-btn" data-phase="3" onclick="goPhase(3)">3. Faham</button>
+      <button class="phase-btn" data-phase="4" onclick="goPhase(4)">4. Cuba</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- WATAK PEMANDU & SOKONGAN DIALOG (5 ELEMEN PSD) -->
+    <div class="guide-box" role="status" aria-live="polite">
+      <div class="guide-avatar" aria-hidden="true">⚡</div>
+      <div class="guide-content">
+        <div class="guide-header">
+          <span class="guide-name">Cikgu Volt</span>
+          <span id="psdTag" class="psd-tag psd-PENCETUS">PENCETUS</span>
+        </div>
+        <div id="guideText" class="guide-text">
+          Selamat datang ke makmal Elektrik: Litar Lengkap! Pilih cara kawalan di bawah untuk meneroka model 3D litar elektrik.
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FASA 1: ALAMI ==================== -->
+    <section id="phase1" class="phase-section active">
+      <div class="card">
+        <h2 style="color: var(--fasa1);">1. Alami — Terokai Model 3D Litar Lengkap</h2>
+        <p class="sub">Putar model 3D untuk melihat komponen dari pelbagai sudut (atas, depan, sisi) atau letakkan di atas meja menggunakan AR.</p>
+
+        <!-- Dua butang mula wajib -->
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="startTouchMode()">✋ Mula: putar dengan jari / tetikus</button>
+          <button class="btn btn-outline" onclick="startHandMode()">📷 Mula: putar dengan gerak tangan</button>
+        </div>
+
+        <!-- Model 3D (model-viewer) dengan butang AR -->
+        <div class="viewer-wrap">
+          <model-viewer
+            id="circuitViewer"
+            src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+            alt="Model 3D Litar Elektrik (gantikan src dengan fail .glb litar jika ada)"
+            camera-controls
+            auto-rotate
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            shadow-intensity="1">
+            <button slot="ar-button" class="btn btn-primary" style="position:absolute; bottom:12px; right:12px;">
+              📱 Letak di atas meja (AR)
+            </button>
+          </model-viewer>
+        </div>
+
+        <!-- Pratonton Kamera MediaPipe Hands -->
+        <div id="handPreview" class="hand-preview">
+          <video id="handVideo" autoplay playsinline muted></video>
+          <canvas id="handCanvas"></canvas>
+        </div>
+
+        <p id="handStatus" style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;"></p>
+
+        <!-- Misi Fasa Alami -->
+        <h3 style="font-size:1rem; margin-top:12px;">Misi Penerokaan Anda:</h3>
+        <div class="mission-grid">
+          <div class="mission-item" id="m1">
+            <span>👀 Lihat dari sudut depan</span>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="completeMission('m1', 'Bagus! Dari depan kita nampak susunan sel kering, suis dan mentol.')">Selesai</button>
+          </div>
+          <div class="mission-item" id="m2">
+            <span>🔝 Lihat dari sudut atas</span>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="completeMission('m2', 'Hebat! Dari atas kita boleh lihat sambungan wayar membentuk gelung lengkap.')">Selesai</button>
+          </div>
+          <div class="mission-item" id="m3">
+            <span>↔️ Lihat dari sudut sisi</span>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="completeMission('m3', 'Terbaik! Dari sisi jelas kelihatan kedudukan penyambung dan suis.')">Selesai</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FASA 2: RENUNG ==================== -->
+    <section id="phase2" class="phase-section">
+      <div class="card">
+        <h2 style="color: var(--fasa2);">2. Renung — Fikir dan Jawab</h2>
+        <p class="sub">Gunakan suara (tekan 🎤 Bercakap) atau taip jawapan anda. Sistem akan menyemak kata kunci utama serta-merta.</p>
+
+        <div class="reflect-q">
+          <h3>Soalan 1: Apa yang berlaku kepada mentol apabila suis ditutup dalam litar lengkap?</h3>
+          <textarea id="rAns1" placeholder="Taip atau gunakan mikrofon untuk menjawab..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-purple" onclick="listenAnswer('rAns1', 1)">🎤 Bercakap</button>
+            <button class="btn btn-outline" onclick="checkReflection(1)">✅ Semak</button>
+          </div>
+          <div id="rFeed1" class="feedback-box"></div>
+        </div>
+
+        <div class="reflect-q">
+          <h3>Soalan 2: Mengapakah mentol tidak menyala apabila wayar terputus?</h3>
+          <textarea id="rAns2" placeholder="Taip atau gunakan mikrofon untuk menjawab..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-purple" onclick="listenAnswer('rAns2', 2)">🎤 Bercakap</button>
+            <button class="btn btn-outline" onclick="checkReflection(2)">✅ Semak</button>
+          </div>
+          <div id="rFeed2" class="feedback-box"></div>
+        </div>
+
+        <div class="reflect-q">
+          <h3>Soalan 3: Apakah fungsi sel kering dalam sesebuah litar elektrik?</h3>
+          <textarea id="rAns3" placeholder="Taip atau gunakan mikrofon untuk menjawab..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-purple" onclick="listenAnswer('rAns3', 3)">🎤 Bercakap</button>
+            <button class="btn btn-outline" onclick="checkReflection(3)">✅ Semak</button>
+          </div>
+          <div id="rFeed3" class="feedback-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FASA 3: FAHAM ==================== -->
+    <section id="phase3" class="phase-section">
+      <div class="card">
+        <h2 style="color: var(--fasa3);">3. Faham — Kuiz AI Adaptif</h2>
+        <p class="sub">Jawab soalan mengikut tahap kebolehan anda. Sistem logik kabur AI Adaptif akan menyesuaikan aras soalan dan memberi aktiviti pembetulan jika perlu.</p>
+        <!-- Elemen kosong wajib untuk AIAdaptif.kuiz -->
+        <div id="kuizAdaptif"></div>
+      </div>
+    </section>
+
+    <!-- ==================== FASA 4: CUBA ==================== -->
+    <section id="phase4" class="phase-section">
+      <div class="card">
+        <h2 style="color: var(--fasa4);">4. Cuba — Bina & Uji Litar Anda</h2>
+        <p class="sub" id="challengeDesc">Tahap cabaran dicadangkan secara automatik oleh AI Adaptif berdasarkan prestasi anda.</p>
+
+        <div class="circuit-board">
+          <div style="font-size:0.85rem; color:#94a3b8;" id="challengeBadge">Cabaran AI: Tahap Sederhana</div>
+          <div id="bulbIcon" class="bulb-visual">💡</div>
+          <div id="bulbState" style="font-weight:800; font-size:1.05rem;">Mentol: PADAM</div>
+
+          <div class="comp-slots">
+            <button id="togBattery" class="comp-toggle active" onclick="toggleComp('battery')">🔋 Sel Kering: ADA</button>
+            <button id="togWire" class="comp-toggle active" onclick="toggleComp('wire')">〰️ Wayar: SAMBUNG</button>
+            <button id="togSwitch" class="comp-toggle" onclick="toggleComp('sw')">🔘 Suis: BUKA</button>
+            <button id="togBulb" class="comp-toggle active" onclick="toggleComp('bulb')">💡 Mentol: ELOK</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-orange" onclick="testCircuit()">⚡ Uji Litar</button>
+          <button class="btn btn-outline" onclick="newChallenge()">🔄 Cabaran Baharu</button>
+        </div>
+        <div id="cubaFeedback" class="feedback-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER KREDIT WAJIB -->
+  <footer>
+    <p>Berdasarkan template DidikARealiti AI © 2026 FTSM, Universiti Kebangsaan Malaysia (CC BY-NC-SA 4.0)</p>
+    <p>Diadaptasi oleh <strong>[Nama Guru, Sekolah]</strong></p>
+  </footer>
+
+  <!-- SKRIP UTAMA: SOKONGAN DIALOG, HANDLANDMARKER, SPEECH API & AI ADAPTIF -->
+  <script type="module">
+    import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    // ---------------- PENYIMPANAN & HUD ----------------
+    const STORAGE_KEY = "elektrik_litar_lengkap_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"stars":0,"badges":0,"missions":{}}');
+    let inactivityTimer = null;
+    let resetConfirmTimer = null;
+    let resetArmed = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("starCount").textContent = state.stars;
+      document.getElementById("badgeCount").textContent = state.badges;
+    }
+
+    function addReward(stars = 1, badges = 0, msg = "") {
+      state.stars += stars;
+      state.badges += badges;
+      saveState();
+      if (msg) showGuide("GANJARAN", msg);
+    }
+
+    // ---------------- SOKONGAN DIALOG (5 ELEMEN PSD) ----------------
+    window.showGuide = function(jenis, teks) {
+      const valid = ["PENCETUS", "PERINGATAN", "CADANGAN", "PUJIAN", "GANJARAN"];
+      const tag = valid.includes(jenis.toUpperCase()) ? jenis.toUpperCase() : "PENCETUS";
+      const tagEl = document.getElementById("psdTag");
+      tagEl.textContent = tag;
+      tagEl.className = "psd-tag psd-" + tag;
+      document.getElementById("guideText").textContent = teks;
+      resetInactivity();
+    };
+
+    function resetInactivity() {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        showGuide("PERINGATAN", "Masih di sini? Jangan risau, cuba tekan salah satu butang misi atau jawab soalan di skrin untuk teruskan!");
+      }, 25000);
+    }
+    ["click", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, resetInactivity, { passive: true }));
+
+    // ---------------- NAVIGASI FASA ----------------
+    window.goPhase = function(num) {
+      document.querySelectorAll(".phase-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".phase-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("phase" + num).classList.add("active");
+      document.querySelector(`.phase-btn[data-phase="${num}"]`).classList.add("active");
+
+      const triggers = {
+        1: "Fasa Alami bermula! Cuba putar model 3D dengan jari atau gerak tangan dan selesaikan semua misi.",
+        2: "Fasa Renung bermula! Jawab soalan dengan suara atau menaip. Saya akan menyemak kata kunci anda.",
+        3: "Fasa Faham bermula! Mari uji kefahaman dengan kuiz AI Adaptif.",
+        4: "Fasa Cuba bermula! Hidupkan atau sambungkan komponen supaya mentol menyala."
+      };
+      showGuide("PENCETUS", triggers[num]);
+      if (num === 4) window.newChallenge();
+    };
+
+    // ---------------- BUTANG MULA SEMULA (2x TEKAN) ----------------
+    window.handleReset = function() {
+      const btn = document.getElementById("resetBtn");
+      if (!resetArmed) {
+        resetArmed = true;
+        btn.classList.add("confirm");
+        btn.textContent = "Tekan lagi untuk padam semua";
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetArmed = false;
+          btn.classList.remove("confirm");
+          btn.textContent = "🔄 Mula semula";
+        }, 4000);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+        if (window.AIAdaptif && typeof window.AIAdaptif.setSemula === "function") {
+          window.AIAdaptif.setSemula();
+        }
+        location.reload();
+      }
+    };
+
+    // ---------------- FASA 1: ALAMI (JARI & HANDLANDMARKER) ----------------
+    window.startTouchMode = function() {
+      document.getElementById("handPreview").classList.remove("show");
+      document.getElementById("handStatus").textContent = "Mod jari / tetikus aktif. Seret model 3D di atas.";
+      showGuide("PENCETUS", "Mod jari/tetikus diaktifkan! Seret model 3D untuk melihat dari sudut depan, atas dan sisi.");
+    };
+
+    let handLandmarker = null;
+    let handRunning = false;
+    window.startHandMode = async function() {
+      const preview = document.getElementById("handPreview");
+      const status = document.getElementById("handStatus");
+      preview.classList.add("show");
+      status.textContent = "Memulakan kamera & MediaPipe Hands...";
+      showGuide("PENCETUS", "Kamera sedang dibuka. Gerakkan tangan ke kiri atau kanan di hadapan kamera untuk memutar model 3D.");
+
+      try {
+        if (!handLandmarker) {
+          const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+          handLandmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" },
+            runningMode: "VIDEO",
+            numHands: 1
+          });
+        }
+        const video = document.getElementById("handVideo");
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        video.srcObject = stream;
+        handRunning = true;
+        status.textContent = "Gerak tangan aktif! Rangka tangan dikesan di skrin.";
+        detectLoop();
+      } catch (err) {
+        status.textContent = "Kamera tidak dapat diakses. Anda masih boleh guna mod jari / tetikus.";
+        showGuide("CADANGAN", "Tidak mengapa jika kamera tiada. Klik butang 'Mula: putar dengan jari / tetikus' untuk meneruskan semua misi.");
+      }
+    };
+
+    function detectLoop() {
+      if (!handRunning) return;
+      const video = document.getElementById("handVideo");
+      const canvas = document.getElementById("handCanvas");
+      const ctx = canvas.getContext("2d");
+      const viewer = document.getElementById("circuitViewer");
+
+      if (video.readyState >= 2) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const result = handLandmarker.detectForVideo(video, performance.now());
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (result.landmarks && result.landmarks.length > 0) {
+          const pts = result.landmarks[0];
+          // Lukis rangka titik tangan
+          ctx.fillStyle = "#38bdf8";
+          pts.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x * canvas.width, p.y * canvas.height, 4, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Putar model-viewer berdasarkan kedudukan hujung jari telunjuk (indeks 8)
+          const theta = (0.5 - pts[8].x) * 360;
+          viewer.cameraOrbit = `${theta}deg 75deg 105%`;
+        }
+      }
+      requestAnimationFrame(detectLoop);
+    }
+
+    window.completeMission = function(id, praiseText) {
+      if (!state.missions[id]) {
+        state.missions[id] = true;
+        document.getElementById(id).classList.add("done");
+        addReward(1, Object.keys(state.missions).length === 3 ? 1 : 0, praiseText + " Anda dapat +1★!");
+        showGuide("PUJIAN", praiseText);
+      } else {
+        showGuide("PUJIAN", "Misi ini sudah selesai! Teruskan ke misi seterusnya.");
+      }
+    };
+
+    // ---------------- FASA 2: RENUNG (SUARA KE TEKS & SEMAKAN KATA KUNCI) ----------------
+    const reflectBank = {
+      1: {
+        keywords: ["menyala", "bernyala", "terang", "mengalir", "lengkap"],
+        hint: "Fikirkan tentang arus elektrik yang boleh mengalir apabila suis ditutup."
+      },
+      2: {
+        keywords: ["terbuka", "putus", "tidak lengkap", "tidak mengalir", "terhenti"],
+        hint: "Apabila wayar terputus, adakah arus elektrik masih ada laluan untuk mengalir?"
+      },
+      3: {
+        keywords: ["tenaga", "sumber", "elektrik", "kuasa", "arus"],
+        hint: "Mentol perlukan bekalan tenaga supaya boleh menyala."
+      }
+    };
+
+    window.listenAnswer = function(inputId, qNum) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showGuide("CADANGAN", "Pelayar ini tidak menyokong pengecaman suara. Sila taip jawapan anda di dalam kotak.");
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "ms-MY";
+      rec.interimResults = false;
+      showGuide("PENCETUS", "Saya sedang mendengar... Sila sebut jawapan anda sekarang.");
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById(inputId).value = transcript;
+        window.checkReflection(qNum);
+      };
+      rec.onerror = () => {
+        showGuide("CADANGAN", "Suara kurang jelas. Cuba lagi atau taip jawapan anda.");
+      };
+      rec.start();
+    };
+
+    window.checkReflection = function(qNum) {
+      const text = document.getElementById("rAns" + qNum).value.trim().toLowerCase();
+      const box = document.getElementById("rFeed" + qNum);
+      if (!text) {
+        box.className = "feedback-box warn";
+        box.textContent = "Sila taip atau sebut jawapan terlebih dahulu.";
+        return;
+      }
+      const item = reflectBank[qNum];
+      const matched = item.keywords.filter(k => text.includes(k));
+      if (matched.length > 0) {
+        box.className = "feedback-box ok";
+        box.textContent = `Bagus! Idea betul dikesan (${matched.join(", ")}).`;
+        addReward(1, 0, "Jawapan renungan anda tepat! +1★");
+        showGuide("PUJIAN", `Hebat! Anda berjaya menyatakan idea penting: ${matched.join(", ")}.`);
+      } else {
+        box.className = "feedback-box warn";
+        box.textContent = `Idea utama belum kelihatan. Petunjuk: ${item.hint}`;
+        showGuide("CADANGAN", item.hint);
+      }
+    };
+
+    // ---------------- FASA 3: FAHAM (AIAdaptif.kuiz WAJIB) ----------------
+    const soalanBank = [
+      // Mudah (lvl 1)
+      { lvl: 1, c: "komponen", t: "Komponen manakah yang membekalkan tenaga elektrik?", o: ["Sel kering", "Mentol", "Suis", "Wayar"], a: "Sel kering", h: "Ia berfungsi seperti sumber kuasa atau bateri." },
+      { lvl: 1, c: "komponen", t: "Apakah fungsi suis dalam litar elektrik?", o: ["Membekalkan tenaga", "Menyambung atau memutuskan litar", "Menghasilkan cahaya", "Menyejukkan wayar"], a: "Menyambung atau memutuskan litar", h: "Kita menekannya untuk menghidupkan atau mematikan lampu." },
+      { lvl: 1, c: "litar", t: "Litar yang membolehkan mentol menyala dikenali sebagai litar…", o: ["Lengkap", "Terbuka", "Rosak", "Putus"], a: "Lengkap", h: "Semua komponen bersambung tanpa celah." },
+      // Sederhana (lvl 2)
+      { lvl: 2, c: "litar", t: "Mengapakah mentol tidak menyala apabila suis dibuka?", o: ["Arus elektrik tidak dapat mengalir", "Sel kering terlalu sejuk", "Mentol terlalu terang", "Wayar menjadi pendek"], a: "Arus elektrik tidak dapat mengalir", h: "Suis yang terbuka menjadikan litar tidak lengkap." },
+      { lvl: 2, c: "komponen", t: "Jika wayar penyambung diganti dengan pemadam getah, apa yang berlaku?", o: ["Mentol tidak menyala", "Mentol menyala lebih terang", "Suis menjadi panas", "Sel kering bertambah kuat"], a: "Mentol tidak menyala", h: "Getah ialah penebat elektrik." },
+      { lvl: 2, c: "keselamatan", t: "Manakah amalan yang selamat apabila mengendalikan litar elektrik?", o: ["Pastikan tangan kering", "Gunakan wayar terdedah", "Sentuh mentol yang panas", "Sambung banyak sel kering sekaligus"], a: "Pastikan tangan kering", h: "Air boleh mengalirkan elektrik." },
+      // Sukar (lvl 3)
+      { lvl: 3, c: "litar", t: "Ali menyambung sel kering, suis tertutup dan mentol tetapi mentol tetap padam. Punca yang paling mungkin ialah…", o: ["Mentol terbakar atau sel kering kehabisan tenaga", "Suis terlalu bersih", "Wayar terlalu pendek", "Litar terlalu sejuk"], a: "Mentol terbakar atau sel kering kehabisan tenaga", h: "Periksa komponen lain selain suis." },
+      { lvl: 3, c: "komponen", t: "Bagaimanakah cara memastikan mentol menyala lebih terang dalam litar ringkas?", o: ["Tambah bilangan sel kering secara bersiri", "Buka suis", "Putuskan wayar", "Gantikan wayar dengan tali"], a: "Tambah bilangan sel kering secara bersiri", h: "Lebih banyak sumber tenaga menghasilkan lebih banyak cahaya." },
+      { lvl: 3, c: "keselamatan", t: "Mengapakah soket elektrik tidak boleh disentuh dengan tangan basah?", o: ["Boleh menyebabkan renjatan elektrik", "Menjadikan lampu bertukar warna", "Menyebabkan mentol menjadi sejuk", "Memanjangkan wayar"], a: "Boleh menyebabkan renjatan elektrik", h: "Utamakan keselamatan daripada bahaya elektrik." }
+    ];
+
+    const pembetulanMap = {
+      komponen: { t: "Ulang Kaji Komponen Litar", d: "Sel kering membekalkan tenaga, mentol mengeluarkan cahaya, wayar mengalirkan arus, dan suis mengawal aliran arus." },
+      litar: { t: "Ulang Kaji Litar Lengkap", d: "Litar lengkap memerlukan laluan tertutup daripada sel kering ke mentol dan kembali ke sel kering tanpa terputus." },
+      keselamatan: { t: "Ulang Kaji Keselamatan Elektrik", d: "Sentiasa pastikan tangan kering dan jangan gunakan wayar yang rosak atau terdedah." }
+    };
+
+    if (window.AIAdaptif && typeof window.AIAdaptif.kuiz === "function") {
+      window.AIAdaptif.kuiz("#kuizAdaptif", {
+        soalan: soalanBank,
+        pembetulan: pembetulanMap,
+        jumlah: 8,
+        mesej: (jenis, teks) => {
+          showGuide(jenis, teks);
+          if (jenis.toUpperCase() === "PUJIAN") addReward(1, 0, "");
+        }
+      });
+    } else {
+      document.getElementById("kuizAdaptif").innerHTML = "<p>Pustaka AIAdaptif sedang dimuatkan atau memerlukan sambungan internet.</p>";
+    }
+
+    // ---------------- FASA 4: CUBA (BINA LITAR & AIAdaptif.rekod) ----------------
+    const comp = { battery: true, wire: true, sw: false, bulb: true };
+    let challengeStart = Date.now();
+    let currentTargetLvl = 2;
+
+    window.newChallenge = function() {
+      currentTargetLvl = (window.AIAdaptif && window.AIAdaptif.tahap) ? window.AIAdaptif.tahap().lvl : 2;
+      challengeStart = Date.now();
+      const badge = document.getElementById("challengeBadge");
+      if (currentTargetLvl === 1) {
+        badge.textContent = "Cabaran AI: Tahap Mudah — Tutup suis untuk menyalakan mentol.";
+        comp.battery = true; comp.wire = true; comp.sw = false; comp.bulb = true;
+      } else if (currentTargetLvl === 2) {
+        badge.textContent = "Cabaran AI: Tahap Sederhana — Sambungkan wayar dan tutup suis.";
+        comp.battery = true; comp.wire = false; comp.sw = false; comp.bulb = true;
+      } else {
+        badge.textContent = "Cabaran AI: Tahap Sukar — Baiki semua komponen yang terputus/rosak dan lengkapkan litar.";
+        comp.battery = false; comp.wire = false; comp.sw = false; comp.bulb = false;
+      }
+      renderComp();
+      document.getElementById("cubaFeedback").className = "feedback-box";
+    };
+
+    window.toggleComp = function(key) {
+      comp[key] = !comp[key];
+      renderComp();
+    };
+
+    function renderComp() {
+      const b = document.getElementById("togBattery");
+      const w = document.getElementById("togWire");
+      const s = document.getElementById("togSwitch");
+      const l = document.getElementById("togBulb");
+
+      b.className = "comp-toggle " + (comp.battery ? "active" : "broken");
+      b.textContent = comp.battery ? "🔋 Sel Kering: ADA" : "🔋 Sel Kering: TIADA";
+
+      w.className = "comp-toggle " + (comp.wire ? "active" : "broken");
+      w.textContent = comp.wire ? "〰️ Wayar: SAMBUNG" : "〰️ Wayar: PUTUS";
+
+      s.className = "comp-toggle " + (comp.sw ? "active" : "");
+      s.textContent = comp.sw ? "🔘 Suis: TUTUP" : "🔘 Suis: BUKA";
+
+      l.className = "comp-toggle " + (comp.bulb ? "active" : "broken");
+      l.textContent = comp.bulb ? "💡 Mentol: ELOK" : "💡 Mentol: ROSAK";
+
+      document.getElementById("bulbIcon").classList.remove("on");
+      document.getElementById("bulbState").textContent = "Mentol: BELUM DIUJI";
+    }
+
+    window.testCircuit = function() {
+      const secs = Math.max(1, Math.round((Date.now() - challengeStart) / 1000));
+      const ok = comp.battery && comp.wire && comp.sw && comp.bulb;
+      const box = document.getElementById("cubaFeedback");
+
+      if (ok) {
+        document.getElementById("bulbIcon").classList.add("on");
+        document.getElementById("bulbState").textContent = "Mentol: MENYALA TERANG!";
+        box.className = "feedback-box ok";
+        box.textContent = "Tahniah! Litar lengkap berjaya dibina dan arus elektrik mengalir.";
+        addReward(2, 1, "Hebat! Anda berjaya membina litar lengkap (+2★, +1🏅)!");
+        showGuide("PUJIAN", "Tahniah! Litar lengkap berjaya dihidupkan.");
+      } else {
+        document.getElementById("bulbIcon").classList.remove("on");
+        document.getElementById("bulbState").textContent = "Mentol: PADAM";
+        box.className = "feedback-box warn";
+        box.textContent = "Litar masih belum lengkap. Periksa semula komponen yang merah atau suis yang terbuka.";
+        showGuide("CADANGAN", "Pastikan sel kering ada, wayar bersambung, suis ditutup dan mentol dalam keadaan elok.");
+      }
+
+      if (window.AIAdaptif && typeof window.AIAdaptif.rekod === "function") {
+        window.AIAdaptif.rekod({ ok: ok, hints: ok ? 0 : 1, secs: secs, exp: 20, concept: "litar" });
+      }
+    };
+
+    // Mulakan HUD & Misi tersimpan
+    saveState();
+    Object.keys(state.missions).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("done");
+    });
+    resetInactivity();
+  </script>
+</body>
+</html>
